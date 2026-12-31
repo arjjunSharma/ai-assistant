@@ -1,28 +1,30 @@
 from openai import OpenAI
+from dotenv import load_dotenv
+import os
 
+# Load environment variables
+load_dotenv()
+
+# Get configuration from .env
+base_url = os.getenv("BASE_URL")
+api_key = os.getenv("API_KEY")
+
+# Initialize OpenAI client
 client = OpenAI(
-    base_url="http://127.0.0.1:11434/v1",
-    api_key="dummy_key"
+    base_url=base_url,
+    api_key=api_key,
+    timeout=120.0
 )
 
-print("🤖 AI Assistant Started!")
-print("Type 'exit' to quit.\n")
+response = client.chat.completions.create(
+    model="qwen3:4b",
+    messages=[
+        {
+            "role": "user",
+            "content": "Hello LLM!"
+        }
+    ]
+)
 
-while True:
-    user_input = input("You: ")
-
-    if user_input.lower() == "exit":
-        print("Goodbye!")
-        break
-
-    response = client.chat.completions.create(
-        model="qwen3:4b",
-        messages=[
-            {
-                "role": "user",
-                "content": user_input
-            }
-        ]
-    )
-
-    print("AI:", response.choices[0].message.content)
+print("LLM Response:")
+print(response.choices[0].message.content)
