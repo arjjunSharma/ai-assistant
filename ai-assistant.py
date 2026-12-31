@@ -20,6 +20,7 @@ print("🤖 AI Assistant Started!")
 print("Type 'exit' to quit.\n")
 
 message_history = []
+message_history.append({"role": "system", "content": "You are a jolly assistant. who always  gives answers in a friendly and helpful manner. "})
 while True:
     user_input = input("You: ")
     message_history.append({"role": "user", "content": user_input})
