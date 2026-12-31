@@ -1,5 +1,8 @@
+import json
+
 from openai import OpenAI
 from dotenv import load_dotenv
+from tools import TOOLS , FUNCTION_NAME_TO_FUNCTION_MAP 
 import os
 
 # Load environment variables
@@ -30,11 +33,40 @@ while True:
         break
 
     response = client.chat.completions.create(
-        model="qwen3:4b",
-        messages=message_history
+        model=os.getenv("MODEL"),
+        messages=message_history,
+        tools=TOOLS,
             
         
     )
+    msg = response.choices[0].message
+
+    #checking msg have any tools
+    if msg.tool_calls:
+        message_history.append(msg)
+
+        for tool_call in msg.tool_calls:
+            func_name = tool_call.function.name
+            func_args = json.loads(tool_call.function.arguments or "{}")
+
+            fn = FUNCTION_NAME_TO_FUNCTION_MAP[func_name]
+            result = fn(**func_args) 
+
+            message_history.append({
+                "role":"tool",
+                "tool_id" : tool_call.id,
+                "content": str(result),
+
+            })
+
+        #second api call to LLM
+
+        response =  client.chat.completions.create(
+            model=os.getenv("MODEL"),
+            messages =message_history
+            )
+
+
     message_history.append({"role": "assistant", "content": response.choices[0].message.content})
 
     print("AI:", response.choices[0].message.content)
