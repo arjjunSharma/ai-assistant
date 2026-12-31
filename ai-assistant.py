@@ -5,26 +5,35 @@ import os
 # Load environment variables
 load_dotenv()
 
-# Get configuration from .env
-base_url = os.getenv("BASE_URL")
-api_key = os.getenv("API_KEY")
+# Get API configuration from .env
+BASE_URL = os.getenv("BASE_URL")
+API_KEY = os.getenv("API_KEY")
 
 # Initialize OpenAI client
 client = OpenAI(
-    base_url=base_url,
-    api_key=api_key,
+    base_url=BASE_URL,
+    api_key=API_KEY,
     timeout=120.0
 )
 
-response = client.chat.completions.create(
-    model="qwen3:4b",
-    messages=[
-        {
-            "role": "user",
-            "content": "Hello LLM!"
-        }
-    ]
-)
+print("🤖 AI Assistant Started!")
+print("Type 'exit' to quit.\n")
 
-print("LLM Response:")
-print(response.choices[0].message.content)
+message_history = []
+while True:
+    user_input = input("You: ")
+    message_history.append({"role": "user", "content": user_input})
+
+    if user_input.lower() == "exit":
+        print("Goodbye!")
+        break
+
+    response = client.chat.completions.create(
+        model="qwen3:4b",
+        messages=message_history
+            
+        
+    )
+    message_history.append({"role": "assistant", "content": response.choices[0].message.content})
+
+    print("AI:", response.choices[0].message.content)
