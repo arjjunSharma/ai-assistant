@@ -28,6 +28,24 @@ def get_weather(location):
     else:
         return f"Could not retrieve weather information for {location}. Please try again later."
 
+
+def get_user_city():
+    """
+    Get the user's city based on their IP address.
+
+    Returns:
+        str: The user's city.
+    """
+    try:
+        response = requests.get("https://ipinfo.io/json", timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            return data.get("city", "Unknown")
+        else:
+            return "Unknown"
+    except requests.RequestException:
+        return "Unknown"
+
 TOOLS = [
     {
         "type": "function",
@@ -53,10 +71,19 @@ TOOLS = [
                 "required": ["location"]
             }
         }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_user_city",
+            "description": "Get the user's city based on their IP address.",
+            "parameters": { "type": "object", "properties": {} },
+        }
     }
 ]
 
 FUNCTION_NAME_TO_FUNCTION_MAP={
     "get_current_time":get_current_time,
     "get_weather":get_weather,
+    "get_user_city":get_user_city
 }
