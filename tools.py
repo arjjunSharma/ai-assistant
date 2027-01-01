@@ -1,4 +1,6 @@
 import requests
+from utilities.util import log
+import json
 
 def get_current_time():
     """
@@ -87,3 +89,27 @@ FUNCTION_NAME_TO_FUNCTION_MAP={
     "get_weather":get_weather,
     "get_user_city":get_user_city
 }
+
+
+def execute_tool_call(tool_call):
+    """
+    Execute a tool call based on the provided tool call object.
+
+    Args:
+        tool_call (dict): The tool call object containing the function name and arguments.
+
+    Returns:
+        Any: The result of the executed tool function.
+    """
+    func_name = tool_call.function.name
+    func_args = {}
+    try:
+        func_args = json.loads(tool_call.function.arguments or "{}")
+        log(f"Executing tool '{func_name}' with arguments: {func_args}")
+        fn = FUNCTION_NAME_TO_FUNCTION_MAP[func_name]
+        result = fn(**func_args) 
+    except Exception as e:
+        result = f"Error executing tool '{func_name}': {str(e)}"
+    
+    log(f"  Tool '{func_name}' returned: {result}")
+    return result
